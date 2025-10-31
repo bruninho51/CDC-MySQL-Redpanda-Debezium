@@ -1,0 +1,32 @@
+apiVersion: cluster.redpanda.com/v1alpha2
+kind: Redpanda
+metadata:
+  name: redpanda
+  namespace: kafka
+spec:
+  clusterSpec:
+    image:
+      repository: docker.redpanda.com/redpandadata/redpanda
+      tag: v25.2.9
+    resources:
+      cpu:
+        cores: 1
+        overprovisioned: true
+      memory:
+        container:
+          max: 2.5Gi
+    storage:
+      persistentVolume:
+        enabled: true
+        size: 1Gi
+    statefulset:
+      replicas: 1
+    console:
+      enabled: true
+      console:
+        config:
+          connect:
+            enabled: true
+            clusters:
+              - name: "kafka-connect"
+                url: "http://kafka-connect.kafka.svc.cluster.local:8083"

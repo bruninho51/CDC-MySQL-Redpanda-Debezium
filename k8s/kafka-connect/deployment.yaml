@@ -1,0 +1,82 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kafka-connect
+  namespace: kafka
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: kafka-connect
+  template:
+    metadata:
+      labels:
+        app: kafka-connect
+    spec:
+      containers:
+        - name: kafka-connect
+          image: debezium/connect:3.0.0.Final
+          ports:
+            - containerPort: 8083
+          env:
+            - name: BOOTSTRAP_SERVERS
+              value: "redpanda-0.redpanda.kafka.svc.cluster.local:9093"
+            - name: GROUP_ID
+              value: "connect-cluster"
+            - name: CONFIG_STORAGE_TOPIC
+              value: "connect-configs"
+            - name: OFFSET_STORAGE_TOPIC
+              value: "connect-offsets"
+            - name: STATUS_STORAGE_TOPIC
+              value: "connect-status"
+            - name: CONNECT_SECURITY_PROTOCOL
+              value: "SSL"
+            - name: CONNECT_SSL_ENDPOINT_IDENTIFICATION_ALGORITHM
+              value: ""
+            - name: CONNECT_SSL_TRUSTSTORE_TYPE
+              value: "PEM"
+            - name: CONNECT_SSL_TRUSTSTORE_LOCATION
+              value: "/etc/tls/certs/ca.crt"
+            - name: CONNECT_PRODUCER_SECURITY_PROTOCOL
+              value: "SSL"
+            - name: CONNECT_PRODUCER_SSL_ENDPOINT_IDENTIFICATION_ALGORITHM
+              value: ""
+            - name: CONNECT_PRODUCER_SSL_TRUSTSTORE_TYPE
+              value: "PEM"
+            - name: CONNECT_PRODUCER_SSL_TRUSTSTORE_LOCATION
+              value: "/etc/tls/certs/ca.crt"
+            - name: CONNECT_CONSUMER_SECURITY_PROTOCOL
+              value: "SSL"
+            - name: CONNECT_CONSUMER_SSL_ENDPOINT_IDENTIFICATION_ALGORITHM
+              value: ""
+            - name: CONNECT_CONSUMER_SSL_TRUSTSTORE_TYPE
+              value: "PEM"
+            - name: CONNECT_CONSUMER_SSL_TRUSTSTORE_LOCATION
+              value: "/etc/tls/certs/ca.crt"
+            - name: CONNECT_ADMIN_SECURITY_PROTOCOL
+              value: "SSL"
+            - name: CONNECT_ADMIN_SSL_ENDPOINT_IDENTIFICATION_ALGORITHM
+              value: ""
+            - name: CONNECT_ADMIN_SSL_TRUSTSTORE_TYPE
+              value: "PEM"
+            - name: CONNECT_ADMIN_SSL_TRUSTSTORE_LOCATION
+              value: "/etc/tls/certs/ca.crt"
+            - name: CONNECT_CONNECTOR_CLIENT_CONFIG_OVERRIDE_POLICY
+              value: "All"
+            - name: CONNECT_KEY_CONVERTER
+              value: "org.apache.kafka.connect.json.JsonConverter"
+            - name: CONNECT_VALUE_CONVERTER
+              value: "org.apache.kafka.connect.json.JsonConverter"
+            - name: CONNECT_KEY_CONVERTER_SCHEMAS_ENABLE
+              value: "false"
+            - name: CONNECT_VALUE_CONVERTER_SCHEMAS_ENABLE
+              value: "false"
+
+          volumeMounts:
+            - name: tls-certs
+              mountPath: "/etc/tls/certs"
+              readOnly: true
+      volumes:
+        - name: tls-certs
+          secret:
+            secretName: redpanda-default-cert

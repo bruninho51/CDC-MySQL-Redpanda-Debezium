@@ -1,0 +1,40 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: mysql-connector-config
+  namespace: kafka
+data:
+  connector.json: |
+    {
+        "connector.class": "io.debezium.connector.mysql.MySqlConnector",
+        "tasks.max": "1",
+        "database.hostname": "mysql-service.orcamentos-app.svc.cluster.local",
+        "database.port": "3306",
+        "database.user": "root",
+        "database.password": "root",
+        "database.server.id": "184054",
+        "topic.prefix": "orcamentos",
+        "database.include.list": "orcamentos",
+        "schema.history.internal.kafka.bootstrap.servers": "redpanda-0.redpanda.kafka.svc.cluster.local:9093",
+        "schema.history.internal.kafka.topic": "schema-changes.orcamentos",
+        "schema.history.internal.producer.security.protocol": "SSL",
+        "schema.history.internal.producer.ssl.endpoint.identification.algorithm": "",
+        "schema.history.internal.producer.ssl.truststore.location": "/etc/tls/certs/ca.crt",
+        "schema.history.internal.producer.ssl.truststore.type": "PEM",
+        "schema.history.internal.consumer.security.protocol": "SSL",
+        "schema.history.internal.consumer.ssl.endpoint.identification.algorithm": "",
+        "schema.history.internal.consumer.ssl.truststore.location": "/etc/tls/certs/ca.crt",
+        "schema.history.internal.consumer.ssl.truststore.type": "PEM",
+        "producer.override.security.protocol": "SSL",
+        "producer.override.ssl.endpoint.identification.algorithm": "",
+        "producer.override.ssl.truststore.location": "/etc/tls/certs/ca.crt",
+        "producer.override.ssl.truststore.type": "PEM",
+        "topic.creation.enable": "true",
+        "topic.creation.default.replication.factor": "1",
+        "topic.creation.default.partitions": "1",
+        "include.schema.changes": "true",
+        "decimal.handling.mode": "string",
+        "time.precision.mode": "connect",
+        "binary.handling.mode": "base64",
+        "include.schema.changes": "false"
+    }

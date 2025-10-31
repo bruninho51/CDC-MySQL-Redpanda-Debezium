@@ -1,0 +1,46 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: create-connector
+  namespace: kafka
+spec:
+  backoffLimit: 3
+  template:
+    spec:
+      containers:
+        - name: curl
+          image: curlimages/curl:latest
+          command:
+            - sh
+            - -c
+            - |
+              echo "⏳ Aguardando Kafka Connect iniciar..."
+              sleep 30
+              echo "🔄 Configurando connector..."
+
+              # Executa o curl e captura a resposta
+              response=$(curl -s -w "\n%{http_code}" -X PUT \
+                http://kafka-connect:8083/connectors/mysql-connector/config \
+                -H "Content-Type: application/json" \
+                -d @/config/connector.json)
+
+              # Extrai o status code (última linha)
+              http_code=$(echo "$response" | tail -n1)
+
+              # Verifica se foi sucesso
+              if [ "$http_code" -eq 200 ] || [ "$http_code" -eq 201 ]; then
+                echo "✅ Conector Configurado!"
+              else
+                echo "❌ ERRO: Falha ao configurar connector (Status: $http_code)"
+                # Mostra apenas o corpo da resposta em caso de erro
+                echo "Mensagem de erro: $(echo "$response" | head -n -1)"
+                exit 1
+              fi
+          volumeMounts:
+            - name: config
+              mountPath: "/config"
+      volumes:
+        - name: config
+          configMap:
+            name: mysql-connector-config
+      restartPolicy: Never
